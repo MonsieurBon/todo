@@ -1,3 +1,10 @@
+## [2.13.3](https://github.com/MonsieurBon/todo/compare/v2.13.2...v2.13.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* mark the Critical Now notification with the app's badge in Android's status bar, not a bell ([56174f4](https://github.com/MonsieurBon/todo/commit/56174f4bb2834fe1a6a1d28fa3ff0d6dd9424b7f))
+
 ## [2.13.2](https://github.com/MonsieurBon/todo/compare/v2.13.1...v2.13.2) (2026-11-30)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "todo",
-  "version": "2.13.3-SNAPSHOT",
+  "version": "2.13.3",
   "scripts": {
     "ng": "ng",
     "prepare": "npm run api:types",
