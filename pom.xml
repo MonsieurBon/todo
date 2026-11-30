@@ -16,7 +16,7 @@
 
   <properties>
     <java.version>25</java.version>
-    <spring-ai.version>2.0.3</spring-ai.version>
+    <spring-ai.version>2.1.0</spring-ai.version>
     <springdoc.version>3.2.1</springdoc.version>
     <!-- Ahead of the Tomcat Spring Boot manages, for fixes it does not ship yet. Drop it once
          Spring Boot manages this version or a later one, or it holds Tomcat back. -->
