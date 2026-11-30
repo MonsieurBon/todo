@@ -52,6 +52,8 @@ const show = (title, body) =>
     renotify: false,
     silent: true,
     icon: 'icons/icon-192.png',
+    // Android draws it in the status bar from its alpha alone, so it is the icon's strokes only.
+    badge: 'icons/badge-96.png',
     data: { onActionClick: { default: { operation: 'focusLastFocusedOrOpen', url: '/' } } },
   });
 
