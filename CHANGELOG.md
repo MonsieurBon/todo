@@ -1,3 +1,10 @@
+## [2.14.1](https://github.com/MonsieurBon/todo/compare/v2.14.0...v2.14.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** bump eclipse-temurin from 25.0.5_8-jre to 25.0.5.1_2-jre ([c2d9a82](https://github.com/MonsieurBon/todo/commit/c2d9a82255be9c94c5a41351e98aea3a9e122e76))
+
 # [2.14.0](https://github.com/MonsieurBon/todo/compare/v2.13.3...v2.14.0) (2026-11-30)
 
 
