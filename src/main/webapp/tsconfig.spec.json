@@ -11,6 +11,7 @@
   },
   "include": [
     "**/*.d.ts",
-    "**/*.spec.ts"
+    "**/*.spec.ts",
+    "test-providers.ts"
   ]
 }

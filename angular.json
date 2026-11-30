@@ -84,7 +84,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "src/main/webapp/tsconfig.spec.json"
+            "tsConfig": "src/main/webapp/tsconfig.spec.json",
+            "providersFile": "src/main/webapp/test-providers.ts"
           }
         },
         "lint": {
