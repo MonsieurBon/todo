@@ -1,3 +1,10 @@
+## [2.13.2](https://github.com/MonsieurBon/todo/compare/v2.13.1...v2.13.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** run on Tomcat 11.0.29 ahead of Spring Boot, for its Critical and High fixes ([a9fd030](https://github.com/MonsieurBon/todo/commit/a9fd030f08ebd0cb9360098aaebf1bea0624ce6b))
+
 ## [2.13.1](https://github.com/MonsieurBon/todo/compare/v2.13.0...v2.13.1) (2026-11-24)
 
 
