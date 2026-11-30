@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { TaskNotes } from './task-notes';
 
 describe('the notes of a task', () => {
@@ -25,9 +25,12 @@ describe('the notes of a task', () => {
 
   // marked has no opinion on the scheme, so this is Angular's sanitizer doing its half of the job.
   it('refuses to make a javascript: link clickable', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => warn.mockRestore());
     const element = await rendered('[tiles](javascript:alert(1))');
 
     expect(element.querySelector('a')?.getAttribute('href')).not.toMatch(/^javascript:/);
+    expect(warn.mock.calls).toEqual([[expect.stringContaining('sanitizing unsafe URL')]]);
   });
 
   it('shows plain text as it was written', async () => {
