@@ -10,6 +10,7 @@ import ch.ethy.todo.domain.TaskList;
 import ch.ethy.todo.domain.TaskState;
 import ch.ethy.todo.domain.TaskZone;
 import ch.ethy.todo.domain.User;
+import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -142,6 +143,23 @@ class TaskPersistenceIT {
     tasks.saveAndFlush(task);
 
     assertThat(tasks.findById(task.id()).orElseThrow().title()).isEqualTo("Buy 🎂 for the party");
+  }
+
+  /**
+   * The domain counts characters, the column bytes, and utf8mb4 spends up to four on one. So the
+   * column has to hold the limit in the widest characters there are, not in the ones a test types.
+   */
+  @Test
+  @DisplayName("notes as long as the domain allows fit the column, in four-byte characters")
+  void longestNotesFit() {
+    String notes = "😀".repeat(Task.MAX_NOTES_LENGTH);
+    Task task = new Task("Decide on the rain sensor", TaskZone.OVER_THE_HORIZON, Instant.now());
+    task.notes(notes);
+    inbox.add(task);
+    tasks.saveAndFlush(task);
+    entityManager.clear();
+
+    assertThat(tasks.findById(task.id()).orElseThrow().notes()).isEqualTo(notes);
   }
 
   @Test

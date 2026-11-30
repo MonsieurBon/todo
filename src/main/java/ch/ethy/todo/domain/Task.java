@@ -41,7 +41,7 @@ public class Task {
   public static final int MAX_LABEL_LENGTH = 64;
   public static final int MAX_CLIENT_REF_LENGTH = 64;
 
-  public static final int MAX_NOTES_LENGTH = 10_000;
+  public static final int MAX_NOTES_LENGTH = 100_000;
 
   /** The last day a MySQL {@code DATE} holds. */
   public static final LocalDate LAST_DATE = LocalDate.of(9999, 12, 31);
@@ -67,7 +67,7 @@ public class Task {
   @Column(nullable = false, length = MAX_TITLE_LENGTH)
   private String title;
 
-  @Column(columnDefinition = "text")
+  @Column(columnDefinition = "mediumtext")
   private String notes;
 
   @Enumerated(EnumType.STRING)

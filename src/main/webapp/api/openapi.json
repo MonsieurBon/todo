@@ -38,7 +38,7 @@
             "type" : "array"
           },
           "notes" : {
-            "maxLength" : 10000,
+            "maxLength" : 100000,
             "minLength" : 0,
             "type" : "string"
           },
@@ -78,7 +78,7 @@
             "type" : "array"
           },
           "notes" : {
-            "maxLength" : 10000,
+            "maxLength" : 100000,
             "minLength" : 0,
             "type" : "string"
           },
@@ -390,7 +390,7 @@
             "type" : "array"
           },
           "notes" : {
-            "maxLength" : 10000,
+            "maxLength" : 100000,
             "minLength" : 0,
             "type" : "string"
           },

@@ -77,7 +77,7 @@ export function moveLabel(title: string, zone: Zone | null, direction: 'up' | 'd
  * on the Java entity; `model.spec.ts` pins them against the contract.
  */
 export const MAX_TITLE_LENGTH = 255;
-export const MAX_NOTES_LENGTH = 10_000;
+export const MAX_NOTES_LENGTH = 100_000;
 export const MAX_LABEL_LENGTH = 64;
 export const MAX_RECURRENCE_EVERY = 999;
 
