@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RemovalNotes } from './removal-note';
 
@@ -80,6 +80,18 @@ describe('the push worker', () => {
       silent: true,
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("marks it as the app's, with a badge for Android's status bar, both shipped with it", async () => {
+    const w = worker();
+
+    await w.push(CRITICAL);
+
+    const { icon, badge } = w.shown[0].options;
+    expect(badge).toBeDefined();
+    for (const image of [icon!, badge!]) {
+      expect(existsSync(`public/${image}`), image).toBe(true);
+    }
   });
 
   it("opens the app when tapped, through Angular's click handling", async () => {
