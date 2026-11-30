@@ -5,3 +5,8 @@ ignore:
   # point runs java and the healthcheck bash.
   - package:
       location: "/usr/bin/pebble"
+  # A node joining a Tomcat cluster unauthenticated. The image carries no cluster to join:
+  # Tomcat's clustering ships apart from the embedded core, and nothing here depends on it.
+  - vulnerability: CVE-2026-133325
+    package:
+      name: tomcat-embed-core
