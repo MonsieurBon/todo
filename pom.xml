@@ -18,6 +18,9 @@
     <java.version>25</java.version>
     <spring-ai.version>2.0.3</spring-ai.version>
     <springdoc.version>3.2.1</springdoc.version>
+    <!-- Ahead of the Tomcat Spring Boot manages, for fixes it does not ship yet. Drop it once
+         Spring Boot manages this version or a later one, or it holds Tomcat back. -->
+    <tomcat.version>11.0.29</tomcat.version>
     <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
     <node.version>v24.22.2</node.version>
     <google-java-format.version>1.31.0</google-java-format.version>
