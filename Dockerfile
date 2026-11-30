@@ -1,6 +1,6 @@
 # Pinned by digest, not by tag, so the JRE a release runs on changes only through a
 # deliberate bump. The OS packages move with every build, see below.
-FROM eclipse-temurin:25.0.5_8-jre@sha256:945247f9d092703e0c6be92243ef3c51640229e23ab34d353c8dcdc73e6cd4e6
+FROM eclipse-temurin:25.0.5.1_2-jre@sha256:4ed132f6832e9804b123e89a849a7b4502756ae64a4ee08ebab939d9d5d0a9fa
 
 # The base image is rebuilt on its own schedule, behind Ubuntu's security fixes. A release
 # build takes the OS packages as they are that day, so it ships whatever is fixed by then -
