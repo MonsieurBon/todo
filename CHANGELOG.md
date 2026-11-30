@@ -1,3 +1,10 @@
+# [2.14.0](https://github.com/MonsieurBon/todo/compare/v2.13.3...v2.14.0) (2026-11-30)
+
+
+### Features
+
+* let a task's notes run to 100,000 characters, ten times as long as before ([2894fcf](https://github.com/MonsieurBon/todo/commit/2894fcfaa02c2574d005ec9f2de41a5dbc87e45d))
+
 ## [2.13.3](https://github.com/MonsieurBon/todo/compare/v2.13.2...v2.13.3) (2026-11-30)
 
 
