@@ -35,8 +35,8 @@ jobs:
       # Dependabot writes the lock file with the npm that packageManager names; the
       # workflows and the Maven build read it with the npm bundled with their own Node pin.
       # Two npms disagree on what belongs in the lock file, and `npm ci` then refuses each
-      # of Dependabot's npm PRs. So all Node pins must agree, and packageManager must name
-      # the npm that Node bundles.
+      # of Dependabot's npm PRs. So all Node pins must agree, and every packageManager must
+      # name the npm that Node bundles.
       - name: npm matches packageManager
         run: |
           node=$(node --version | sed 's/^v//')
@@ -52,12 +52,14 @@ jobs:
             echo "::error::Node is pinned as $(echo $pins), but every pin must be $node"
             exit 1
           fi
-          expected=$(jq -r '.packageManager | sub("^npm@"; "")' package.json)
           actual=$(npm --version)
-          if [ "$actual" != "$expected" ]; then
-            echo "::error file=package.json::packageManager names npm $expected, but this Node bundles npm $actual"
-            exit 1
-          fi
+          for manifest in package.json .github/release/package.json; do
+            expected=$(jq -r '.packageManager | sub("^npm@"; "")' "$manifest")
+            if [ "$actual" != "$expected" ]; then
+              echo "::error file=$manifest::packageManager names npm $expected, but this Node bundles npm $actual"
+              exit 1
+            fi
+          done
       - run: npm ci
       - name: lint
         run: npm run lint:check
@@ -84,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
       # The release gives every Unreleased heading its version, so a second one would name
-      # the same version twice. The pattern matches the release's in package.json.
+      # the same version twice. The pattern matches the release's in .releaserc.json.
       - name: one Unreleased heading
         run: |
           count=$(grep -cE '^[[:space:]]*###[[:space:]]+Unreleased[[:space:]]*$' README.md || true)

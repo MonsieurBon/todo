@@ -44,6 +44,8 @@ jobs:
           node-version: '24.22.2'
           cache: 'npm'
       - run: npm ci
+      - run: npm ci
+        working-directory: .github/release
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -62,18 +64,11 @@ jobs:
       # The jar is built before anything is tagged, so a failed build is re-run rather than
       # repaired, and before the release step, so the build never runs beside the App's
       # token. It is built at the release's version, which its manifest carries and Spring
-      # Boot logs at startup. The dry run takes the checkout as its repository: semantic-release
-      # checks that it may push even in a dry run, and no token exists yet. The version
-      # comes from its API, since its log also prints every commit message.
+      # Boot logs at startup.
       - name: next version
         id: next
         run: |
-          version=$(node --input-type=module -e "
-            import semanticRelease from 'semantic-release';
-            const result = await semanticRelease(
-              { dryRun: true, repositoryUrl: process.cwd(), plugins: ['@semantic-release/commit-analyzer'] },
-              { stdout: process.stderr });
-            console.log(result ? result.nextRelease.version : '');")
+          version=$(node .github/release/next-version.mjs)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       # The release commit takes its pom.xml from this working tree.
@@ -116,7 +111,7 @@ jobs:
         run: |
           git config http.https://github.com/.extraheader \
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$APP_TOKEN" | base64 -w0)"
-          npx semantic-release
+          .github/release/node_modules/.bin/semantic-release
           if [ -n "$RELEASE_VERSION" ] && ! git rev-parse -q --verify "refs/tags/v$RELEASE_VERSION" > /dev/null; then
             if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$(git rev-parse HEAD)" ]; then
               echo "::notice::main moved on during this run; the run queued behind it releases"
