@@ -72,9 +72,10 @@ updates:
           - "version-update:semver-major"
 
   # The release tooling. It is listed as devDependencies because none of it ships, so the
-  # auto-merge never cuts a release for a security update to it.
+  # auto-merge never cuts a release for a security update to it. It lives outside .github/,
+  # where GitHub refuses Dependabot's npm pull requests.
   - package-ecosystem: "npm"
-    directory: "/.github/release"
+    directory: "/release"
     schedule:
       interval: "daily"
     cooldown:
