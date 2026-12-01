@@ -70,3 +70,31 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - "version-update:semver-major"
+
+  # The release tooling. It is listed as devDependencies because none of it ships, so the
+  # auto-merge never cuts a release for a security update to it.
+  - package-ecosystem: "npm"
+    directory: "/.github/release"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+      semver-patch-days: 3
+      semver-minor-days: 7
+      semver-major-days: 30
+    # The plugins move in step with semantic-release, their peer. Majors apart, since a
+    # major waits for a person and would hold back the minors with it.
+    groups:
+      semantic-release:
+        patterns:
+          - "semantic-release"
+          - "@semantic-release/*"
+        update-types:
+          - "minor"
+          - "patch"
+      semantic-release-major:
+        patterns:
+          - "semantic-release"
+          - "@semantic-release/*"
+        update-types:
+          - "major"

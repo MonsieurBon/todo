@@ -1,0 +1,49 @@
+name: Release tooling
+
+# Every pull request, so that the job can be a required check of main's ruleset: a
+# workflow narrowed by `paths` never reports on the pull requests it leaves out, and they
+# would wait for it forever. The job decides for itself whether there is anything to test,
+# and a job whose steps are skipped still passes.
+on:
+  pull_request:
+    branches: [ "**" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-tooling:
+    name: release tooling
+    runs-on: ubuntu-latest
+    steps:
+      # A pull request checks out its merge commit, whose first parent is the base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # Anything but "no difference", a failed diff included, runs the test.
+      - name: changes
+        id: changes
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- .github/release .releaserc.json .github/workflows/release-tooling.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.changed == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.2'
+          cache: 'npm'
+      - if: steps.changes.outputs.changed == 'true'
+        run: npm ci
+        working-directory: .github/release
+      # On a pull request semantic-release stops once it has loaded every plugin, so this
+      # needs no token.
+      - name: plugins load
+        if: steps.changes.outputs.changed == 'true'
+        run: .github/release/node_modules/.bin/semantic-release --dry-run
