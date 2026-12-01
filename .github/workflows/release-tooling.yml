@@ -28,7 +28,7 @@ jobs:
       - name: changes
         id: changes
         run: |
-          if git diff --quiet HEAD^1 HEAD -- .github/release .releaserc.json .github/workflows/release-tooling.yml; then
+          if git diff --quiet HEAD^1 HEAD -- release .releaserc.json .github/workflows/release-tooling.yml; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -41,9 +41,9 @@ jobs:
           cache: 'npm'
       - if: steps.changes.outputs.changed == 'true'
         run: npm ci
-        working-directory: .github/release
+        working-directory: release
       # On a pull request semantic-release stops once it has loaded every plugin, so this
       # needs no token.
       - name: plugins load
         if: steps.changes.outputs.changed == 'true'
-        run: .github/release/node_modules/.bin/semantic-release --dry-run
+        run: release/node_modules/.bin/semantic-release --dry-run

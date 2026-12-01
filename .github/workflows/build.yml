@@ -53,7 +53,7 @@ jobs:
             exit 1
           fi
           actual=$(npm --version)
-          for manifest in package.json .github/release/package.json; do
+          for manifest in package.json release/package.json; do
             expected=$(jq -r '.packageManager | sub("^npm@"; "")' "$manifest")
             if [ "$actual" != "$expected" ]; then
               echo "::error file=$manifest::packageManager names npm $expected, but this Node bundles npm $actual"
