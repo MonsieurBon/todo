@@ -1,3 +1,10 @@
+## [2.14.2](https://github.com/MonsieurBon/todo/compare/v2.14.1...v2.14.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** bump eclipse-temurin from `4ed132f` to `daac588` ([7fbf8d3](https://github.com/MonsieurBon/todo/commit/7fbf8d3bd1566af90db068f2229a7a49bed7bc35))
+
 ## [2.14.1](https://github.com/MonsieurBon/todo/compare/v2.14.0...v2.14.1) (2026-11-30)
 
 
