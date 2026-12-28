@@ -1,3 +1,10 @@
+## [2.14.3](https://github.com/MonsieurBon/todo/compare/v2.14.2...v2.14.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** run on the Tomcat Spring Boot manages, for its Critical and High fixes ([daf8d96](https://github.com/MonsieurBon/todo/commit/daf8d962feea317a02af8209fdc272fc33766c59))
+
 ## [2.14.2](https://github.com/MonsieurBon/todo/compare/v2.14.1...v2.14.2) (2026-12-18)
 
 
