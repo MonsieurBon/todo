@@ -1,7 +1,7 @@
 {
   "name": "todo-release",
   "private": true,
-  "packageManager": "npm@11.19.1",
+  "packageManager": "npm@11.21.3",
   "devDependencies": {
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/commit-analyzer": "13.0.1",
