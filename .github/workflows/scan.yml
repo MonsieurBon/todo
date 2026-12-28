@@ -7,26 +7,40 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
-  # So a change to the scan is seen working before the schedule depends on it.
   pull_request:
     paths:
       - .github/workflows/scan.yml
       - .github/actions/grype-scan/**
       - .grype.yaml
 
+env:
+  JAVA_VERSION: '25'
+
 permissions:
   contents: read
   security-events: write # upload the report to the Security tab
 
 jobs:
-  released:
-    name: scan released image
+  scan:
+    name: ${{ github.event_name == 'pull_request' && 'scan proposed image' || 'scan released image' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: github.event_name == 'pull_request'
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: maven
+      - name: build
+        if: github.event_name == 'pull_request'
+        run: ./mvnw -B package -DskipTests=true
+      - name: build image
+        if: github.event_name == 'pull_request'
+        run: docker build -t todo:scan .
       - uses: ./.github/actions/grype-scan
         with:
-          image: ghcr.io/monsieurbon/todo:latest
+          image: ${{ github.event_name == 'pull_request' && 'docker:todo:scan' || 'ghcr.io/monsieurbon/todo:latest' }}
           sarif: grype.sarif
       # Also when the gate failed: the report is where its findings are read.
       - name: Upload to the Security tab
