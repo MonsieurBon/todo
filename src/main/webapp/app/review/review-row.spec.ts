@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoardTask } from '../board/board-store';
 import { TaskDetail } from '../board/task-detail';
 import { DeferDialog } from '../core/defer-dialog';
+import { DeleteDialog } from '../core/delete-dialog';
 import { ReviewRow } from './review-row';
 import { ReviewStore } from './review-store';
 
@@ -23,6 +24,7 @@ describe('a row in the review sweep', () => {
   let open: ReturnType<typeof vi.fn>;
   let move: ReturnType<typeof vi.fn>;
   let defer: ReturnType<typeof vi.fn>;
+  let remove: ReturnType<typeof vi.fn>;
 
   const rendered = async () => {
     const fixture = TestBed.createComponent(ReviewRow);
@@ -36,6 +38,7 @@ describe('a row in the review sweep', () => {
     open = vi.fn();
     move = vi.fn(async () => undefined);
     defer = vi.fn(async () => undefined);
+    remove = vi.fn(async () => undefined);
     TestBed.configureTestingModule({
       providers: [
         { provide: MatDialog, useValue: { open } },
@@ -47,11 +50,15 @@ describe('a row in the review sweep', () => {
             selected: signal(new Set()),
             move,
             defer,
+            remove,
           },
         },
       ],
     });
   });
+
+  /** Gives the answer time to arrive, or a test that nothing was deleted would always pass. */
+  const settled = () => new Promise((resolve) => setTimeout(resolve));
 
   it('opens the same read-only details as the board', async () => {
     const host = await rendered();
@@ -73,6 +80,35 @@ describe('a row in the review sweep', () => {
       .click();
 
     expect(move).toHaveBeenCalledWith(task, 'CRITICAL_NOW');
+  });
+
+  it.each([
+    ['once that is confirmed', true, 1],
+    ['not when that is declined', undefined, 0],
+  ])('deletes the task, %s', async (_, confirmed, times) => {
+    open.mockReturnValue({ afterClosed: () => of(confirmed) });
+    const host = await rendered();
+
+    host.querySelector<HTMLButtonElement>('button[aria-label="Delete Fix the tile"]')!.click();
+
+    await settled();
+    expect(open).toHaveBeenCalledWith(
+      DeleteDialog,
+      expect.objectContaining({ data: { name: 'Fix the tile', consequence: '' } }),
+    );
+    expect(remove.mock.calls).toEqual(Array(times).fill([task]));
+  });
+
+  it('asks from the actions menu too, once the menu has closed', async () => {
+    open.mockReturnValue({ afterClosed: () => of(true) });
+    const host = await rendered();
+
+    host.querySelector<HTMLButtonElement>('button[aria-label="Actions for Fix the tile"]')!.click();
+    await vi.waitFor(() => expect(item('Delete')).toBeTruthy());
+    item('Delete').click();
+    expect(open).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith(task));
   });
 
   const item = (label: string): HTMLButtonElement =>

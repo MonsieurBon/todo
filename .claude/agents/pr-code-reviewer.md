@@ -94,7 +94,8 @@ handling consistent?
 
 **Design** — Project conventions from CLAUDE.md: thin Angular components with logic in services,
 signals, `OnPush`, standalone. Responsibilities separated; services don't depend on form types. Any
-unnecessary coupling?
+unnecessary coupling? Compare a change to what a user sees or taps with `PRODUCT.md` and
+`DESIGN.md`: departing from either without changing the document too is a finding.
 
 **Security** — this pass owns security; there is no second reviewer behind it.
 
@@ -159,8 +160,8 @@ body, whatever the prefix — without one no major ships, and under `chore:` and
 at all. The branch is squashed on merge, so both must describe the squashed whole.
 
 **Docs** — A change to how the app is run, tested or released reaches `README.md`; a new rule that
-is easy to get wrong reaches `CLAUDE.md`. Those two files are the documentation — don't ask for docs
-that don't exist.
+is easy to get wrong reaches `CLAUDE.md`; who the app is for and how it looks are `PRODUCT.md` and
+`DESIGN.md`. Those four files are the documentation — don't ask for docs that don't exist.
 
 ## Output
 

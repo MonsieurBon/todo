@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeferDialog } from '../core/defer-dialog';
+import { DeleteDialog } from '../core/delete-dialog';
 import { BoardStore, BoardTask } from './board-store';
 import { TaskEdit } from './task-editor';
 import { TaskActions } from './task-actions';
@@ -83,6 +84,9 @@ describe("a task's actions", () => {
     });
   });
 
+  /** Gives the answer time to arrive, or a test that nothing was deleted would always pass. */
+  const settled = () => new Promise((resolve) => setTimeout(resolve));
+
   const button = (host: HTMLElement, label: string): HTMLButtonElement =>
     host.querySelector(`button[aria-label="${label}"]`)!;
 
@@ -101,11 +105,38 @@ describe("a task's actions", () => {
     button(host, 'Move Fix the tile to Opportunity Now').click();
     expect(moveZone).toHaveBeenCalledWith(task, 'OPPORTUNITY_NOW');
 
-    button(host, 'Delete Fix the tile').click();
-    expect(remove).toHaveBeenCalledWith(task);
-
+    expect(button(host, 'Delete Fix the tile')).toBeTruthy();
     expect(button(host, 'Edit Fix the tile')).toBeTruthy();
     expect(button(host, 'Defer Fix the tile')).toBeTruthy();
+  });
+
+  it.each([
+    ['once that is confirmed', true, 1],
+    ['not when that is declined', undefined, 0],
+  ])('deletes the task, %s', async (_, confirmed, times) => {
+    open.mockReturnValue({ afterClosed: () => of(confirmed) });
+    const fixture = await rendered();
+
+    button(fixture.nativeElement, 'Delete Fix the tile').click();
+
+    await settled();
+    expect(open).toHaveBeenCalledWith(
+      DeleteDialog,
+      expect.objectContaining({ data: { name: 'Fix the tile', consequence: '' } }),
+    );
+    expect(remove.mock.calls).toEqual(Array(times).fill([task]));
+  });
+
+  it('asks from the actions menu too, once the menu has closed', async () => {
+    open.mockReturnValue({ afterClosed: () => of(true) });
+    const fixture = await rendered();
+
+    button(fixture.nativeElement, 'Actions for Fix the tile').click();
+    await vi.waitFor(() => expect(menuItem('Delete')).toBeTruthy());
+    menuItem('Delete').click();
+    expect(open).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith(task));
   });
 
   /** Deleting one needs a connection like any other task, and then it has been sent. */

@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { throwError } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TodoApi } from '../api/todo-api';
 import { BoardStore } from '../board/board-store';
+import { DeleteDialog } from '../core/delete-dialog';
 import { Writes } from '../core/writes';
 import { ListsPage } from './lists-page';
 
@@ -14,6 +16,8 @@ import { ListsPage } from './lists-page';
  */
 describe('the lists screen', () => {
   let createList: ReturnType<typeof vi.fn>;
+  let deleteList: ReturnType<typeof vi.fn>;
+  let open: ReturnType<typeof vi.fn>;
   let writes: Writes;
 
   const failWith = (status: number, body: unknown) => {
@@ -48,13 +52,19 @@ describe('the lists screen', () => {
 
   beforeEach(() => {
     createList = vi.fn();
+    deleteList = vi.fn(() => of(undefined));
+    open = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: TodoApi, useValue: { createList } },
+        { provide: TodoApi, useValue: { createList, deleteList } },
+        { provide: MatDialog, useValue: { open } },
         {
           provide: BoardStore,
           useValue: {
-            lists: signal([{ id: 1, name: 'Inbox', inbox: true, owned: true, sharedWith: [] }]),
+            lists: signal([
+              { id: 1, name: 'Inbox', inbox: true, owned: true, sharedWith: [] },
+              { id: 2, name: 'Garden', inbox: false, owned: true, sharedWith: [] },
+            ]),
             online: signal(true),
             refresh: vi.fn(async () => undefined),
           },
@@ -95,6 +105,33 @@ describe('the lists screen', () => {
   it('still tells the user to wait for a connection when the request never landed', async () => {
     failWith(0, null);
     expect(await addAList(await render())).toContain('Try again when you have a connection');
+  });
+
+  it.each([
+    ['once that is confirmed', true, [[2]]],
+    ['not when that is declined', undefined, []],
+  ])('deletes a list, %s', async (_, confirmed, calls) => {
+    open.mockReturnValue({ afterClosed: () => of(confirmed) });
+    const fixture = await render();
+
+    fixture.nativeElement.querySelector('button[aria-label="Actions for Garden"]').click();
+    const item = () =>
+      [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (b) => b.textContent!.trim() === 'Delete',
+      )!;
+    await vi.waitFor(() => expect(item()).toBeTruthy());
+    item().click();
+
+    await vi.waitFor(() =>
+      expect(open).toHaveBeenCalledWith(
+        DeleteDialog,
+        expect.objectContaining({
+          data: { name: 'Garden', consequence: 'Every task on it goes too.' },
+        }),
+      ),
+    );
+    await fixture.whenStable();
+    expect(deleteList.mock.calls).toEqual(calls);
   });
 
   // Only sharing 404s on a person; adding a list 404s on the list, and the server cannot tell

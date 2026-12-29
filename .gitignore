@@ -58,3 +58,6 @@ Thumbs.db
 # Generated from src/main/webapp/api/openapi.json by `npm run api:types`, which the
 # build runs before ng build. Committing it would let it drift from the contract.
 /src/main/webapp/api/schema.d.ts
+
+# Generated from DESIGN.md by the Impeccable skill, for its live mode
+/.impeccable/design.json
