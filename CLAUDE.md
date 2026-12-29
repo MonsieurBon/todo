@@ -210,6 +210,9 @@ only the framework's.
   (100 cols, single quotes); ESLint with the `app` prefix; Markdown linted by markdownlint
   (100 cols).
 - Angular: standalone components, signals, `OnPush`, logic in services rather than components.
+- Anything a user sees or taps is designed with the Impeccable skill, within `PRODUCT.md` (who it is
+  for) and `DESIGN.md` (how it looks). A change that departs from either changes the document too, and
+  that is Fabian's call.
 - Comments are a last resort. Write one only for what the code cannot say — why, or a constraint
   that isn't visible from here. Never pin a fact the next PR will move (a version, a list, a PR
   number); prefer the durable rule and how to re-derive it.
