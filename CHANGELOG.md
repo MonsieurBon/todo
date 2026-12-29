@@ -1,3 +1,10 @@
+# [2.15.0](https://github.com/MonsieurBon/todo/compare/v2.14.3...v2.15.0) (2026-12-29)
+
+
+### Features
+
+* ask before deleting a task or a list, in the app's own dialog ([7a540d3](https://github.com/MonsieurBon/todo/commit/7a540d31f1e9455f0ed03effffe153a1ffec1b0b))
+
 ## [2.14.3](https://github.com/MonsieurBon/todo/compare/v2.14.2...v2.14.3) (2026-12-28)
 
 
