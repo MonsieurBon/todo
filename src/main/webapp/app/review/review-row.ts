@@ -5,11 +5,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
+import { firstValueFrom } from 'rxjs';
 import { Deferral, ZONE_NAMES, Zone, moveLabel, zoneAfter } from '../api/model';
 import { BoardTask } from '../board/board-store';
 import { TaskChips } from '../board/task-chips';
 import { TaskDetail } from '../board/task-detail';
 import { DeferMenu } from '../core/defer-menu';
+import { DeleteDialog } from '../core/delete-dialog';
 import { ReviewStore } from './review-store';
 
 /** A task that is due, which can be placed or passed but not edited or completed. */
@@ -71,7 +73,14 @@ export class ReviewRow {
 
   protected readonly defer = (deferral: Deferral) => this.review.defer(this.task(), deferral);
 
-  protected remove(): void {
-    void this.review.remove(this.task());
+  /** The dialog gives focus back to whatever had it on opening, so not to the menu's item. */
+  protected async remove(menu?: MatMenu): Promise<void> {
+    const task = this.task();
+    if (menu) {
+      await firstValueFrom(menu.closed);
+    }
+    if (await DeleteDialog.confirmed(this.dialog, task.title)) {
+      await this.review.remove(task);
+    }
   }
 }

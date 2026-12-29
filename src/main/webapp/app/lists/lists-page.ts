@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -9,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { TaskList } from '../api/model';
 import { TodoApi } from '../api/todo-api';
 import { BoardStore } from '../board/board-store';
+import { DeleteDialog } from '../core/delete-dialog';
 import { Writes } from '../core/writes';
 
 /** Only sharing can 404 on a person; every other call on this screen 404s on the list. */
@@ -37,6 +39,7 @@ export class ListsPage {
   private readonly api = inject(TodoApi);
   private readonly board = inject(BoardStore);
   private readonly writes = inject(Writes);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly lists = this.board.lists;
   protected readonly online = this.board.online;
@@ -63,8 +66,10 @@ export class ListsPage {
     }
   }
 
-  protected async remove(list: TaskList): Promise<void> {
-    if (confirm(`Delete "${list.name}" and every task on it?`)) {
+  /** The dialog gives focus back to whatever had it on opening, so not to the menu's item. */
+  protected async remove(list: TaskList, menu: MatMenu): Promise<void> {
+    await firstValueFrom(menu.closed);
+    if (await DeleteDialog.confirmed(this.dialog, list.name, 'Every task on it goes too.')) {
       await this.run(() => firstValueFrom(this.api.deleteList(list.id)));
     }
   }

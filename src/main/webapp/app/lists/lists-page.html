@@ -74,7 +74,12 @@
               <span>Rename</span>
             </button>
             @if (!list.inbox) {
-              <button mat-menu-item type="button" [disabled]="!online()" (click)="remove(list)">
+              <button
+                mat-menu-item
+                type="button"
+                [disabled]="!online()"
+                (click)="remove(list, menu)"
+              >
                 <mat-icon svgIcon="trash" />
                 <span>Delete</span>
               </button>

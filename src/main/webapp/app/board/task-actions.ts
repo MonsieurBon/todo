@@ -14,6 +14,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { firstValueFrom } from 'rxjs';
 import { Deferral, ZONE_NAMES, Zone, moveLabel, zoneAfter } from '../api/model';
 import { DeferMenu } from '../core/defer-menu';
+import { DeleteDialog } from '../core/delete-dialog';
 import { BoardStore, BoardTask, isDeferred } from './board-store';
 import { TaskEdit, TaskEditor } from './task-editor';
 
@@ -76,8 +77,15 @@ export class TaskActions {
     void this.board.undefer(this.task());
   }
 
-  protected remove(): void {
-    void this.board.remove(this.task());
+  /** The dialog gives focus back to whatever had it on opening, so not to the menu's item. */
+  protected async remove(menu?: MatMenu): Promise<void> {
+    const task = this.task();
+    if (menu) {
+      await firstValueFrom(menu.closed);
+    }
+    if (await DeleteDialog.confirmed(this.dialog, task.title)) {
+      await this.board.remove(task);
+    }
   }
 
   /** The editor gives focus back to whatever had it on opening, so not to the menu's item. */
